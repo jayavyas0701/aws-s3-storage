@@ -1,33 +1,36 @@
 # TODO: For each resource below, add the correct values.
 
-# resource "aws_s3_bucket_ownership_controls" "s3_bucket_acl_ownership" {
-#   bucket = 
-#   rule {
-#     object_ownership =
-#   }
-# }
+resource "aws_s3_bucket_ownership_controls" "s3_bucket_acl_ownership" {
+  bucket = aws_s3_bucket.portfolio_bucket.id
+  rule {
+    object_ownership = "BucketOwnerPreferred"
+  }
+}
 
-# resource "aws_s3_bucket_public_access_block" "example" {
-#   bucket = 
-#   block_public_acls       = 
-#   block_public_policy     = 
-#   ignore_public_acls      = 
-#   restrict_public_buckets = 
-# }
+resource "aws_s3_bucket_public_access_block" "example" {
+  bucket = aws_s3_bucket.portfolio_bucket.id
+  block_public_acls       = true
+  block_public_policy     = false
+  ignore_public_acls      = true
+  restrict_public_buckets = false
+}
 
-# resource "aws_s3_bucket_policy" "bucket-policy" {
-#   bucket = # bucket to attach to
-#   policy = # policy to attach
-# }
-# data "aws_iam_policy_document" "iam-policy-1" {
-#   statement {
-#     sid    = 
-#     effect = 
-#     resources =  # acesss to the bucket arn and all contents within the bucket arn
-#     actions = 
-#     principals {
-#       type        =  # Anyone should be able to access
-#       identifiers =  # Should be a list of everything
-#     }
-#   }
-# }
+
+
+resource "aws_s3_bucket_policy" "bucket-policy" {
+  bucket = aws_s3_bucket.portfolio_bucket.id# bucket to attach to
+  policy =  data.aws_iam_policy_document.iam_policy_1.json# policy to attach
+}
+
+data "aws_iam_policy_document" "iam_policy_1" {
+  statement {
+    sid    =  "BucketStatement"
+    effect = "Allow"
+    resources = ["${aws_s3_bucket.portfolio_bucket.arn}/*"]  # acesss to the bucket arn and all contents within the bucket arn
+    actions = ["s3:GetObject"]
+    principals {
+      type        =  "*" # Anyone should be able to access
+      identifiers = ["*"] # Should be a list of everything
+    }
+  }
+}
